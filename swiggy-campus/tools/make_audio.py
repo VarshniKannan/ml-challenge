@@ -49,6 +49,6 @@ if len(sys.argv)>3:   # voice-over: python3 make_audio.py DURATION clicks.json v
         voice[i:i+len(x)]+=x*10**(-19/20)/np.sqrt((x**2).mean()); duck[max(0,i-SR//5):i+len(x)+SR//4]=1
     n=SR//3; duck=np.convolve(duck,np.ones(n)/n,'same') if N<n else (lambda c:np.concatenate([c[n:]-c[:-n],np.zeros(n)])/n)(np.concatenate([np.zeros(n//2),np.cumsum(duck),np.full(n-n//2,duck.sum())]))[:N]
     mus*=(1-.5*duck)[:,None]; clk*=.55; mus=mus+voice[:,None]
-out=mus+clk; print('peak',abs(out).max().round(3),'bars',b)
+out=voice[:,None]*np.ones((1,2)) if 'voice-only' in sys.argv else mus+clk; print('peak',abs(out).max().round(3),'bars',b)
 m=abs(out); out=np.where(m>.6,np.sign(out)*(.6+.25*np.tanh((m-.6)/.25)),out)   # soft limit, never clips
 print('limited',(m>.6).mean().round(5),'peak',abs(out).max().round(3)); w=wave.open('mix.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out*32767).astype('<i2').tobytes())
