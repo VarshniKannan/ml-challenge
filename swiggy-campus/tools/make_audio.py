@@ -42,5 +42,13 @@ mus*=10**(-27/20)/np.sqrt((mus**2).mean())
 clk=np.zeros((N,2)); t=np.arange(int(.06*SR))/SR
 c=.75*np.sin(2*np.pi*(1150*t+900*(1-np.exp(-t*160))/160))*np.exp(-t*115)+.35*np.diff(rng.standard_normal(len(t)+1))*np.exp(-t*900)
 for x in clicks: add(clk,x,c*(1+.12*rng.standard_normal()),.34)
+if len(sys.argv)>3:   # voice-over: python3 make_audio.py DURATION clicks.json vo.json VOICE_DIR
+    voice=np.zeros(N); duck=np.zeros(N)
+    for key,at in json.load(open(sys.argv[3])):
+        w=wave.open(f'{sys.argv[4]}/{key}.wav'); x=np.frombuffer(w.readframes(w.getnframes()),'<i2')/32768; i=int(at*SR); x=x[:N-i]
+        voice[i:i+len(x)]+=x*10**(-19/20)/np.sqrt((x**2).mean()); duck[max(0,i-SR//5):i+len(x)+SR//4]=1
+    n=SR//3; duck=np.convolve(duck,np.ones(n)/n,'same') if N<n else (lambda c:np.concatenate([c[n:]-c[:-n],np.zeros(n)])/n)(np.concatenate([np.zeros(n//2),np.cumsum(duck),np.full(n-n//2,duck.sum())]))[:N]
+    mus*=(1-.5*duck)[:,None]; clk*=.55; mus=mus+voice[:,None]
 out=mus+clk; print('peak',abs(out).max().round(3),'bars',b)
-out=np.clip(out,-.98,.98); w=wave.open('mix.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out*32767).astype('<i2').tobytes())
+m=abs(out); out=np.where(m>.6,np.sign(out)*(.6+.25*np.tanh((m-.6)/.25)),out)   # soft limit, never clips
+print('limited',(m>.6).mean().round(5),'peak',abs(out).max().round(3)); w=wave.open('mix.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out*32767).astype('<i2').tobytes())
