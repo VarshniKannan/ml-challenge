@@ -326,7 +326,7 @@ function book(o) {
   S.orderId = S.orders[0].id; S.run = 0;
   const was = zoneOrders(); S.placed += o.stops.length;
   MCP.call('campus', 'assign_partner', { window: S.window, stops: o.stops.length }, 'Karthik rides all stops in one trip');
-  if (was < ZONE_GOAL && zoneOrders() >= ZONE_GOAL) later(() => toast(`That was order ${ZONE_GOAL}. Alternate-day delivery is unlocked.`), 1800);
+  if (was < ZONE_GOAL && zoneOrders() >= ZONE_GOAL) later(() => toast(`That was order ${ZONE_GOAL}. Alternate-day delivery is unlocked.`), 1400);
 }
 function placeCart() {
   const cs = cartCafes(), b = bill();
@@ -366,8 +366,8 @@ function sendLinks() {
   const g = S.group; g.step = 'pay'; g.paid = {}; g.slow = null; g.code = Math.random().toString(36).slice(2, 7);
   MCP.call('campus', 'create_split', { total: rs(g.item.price + FEE), people: g.members.length + 1 }, 'Order locked until all shares are in');
   const slow = g.members.at(-1), code = g.code;
-  g.members.slice(0, -1).forEach((m, i) => later(() => S.group.code === code && settle(m), 2200 + i * 1700));
-  later(() => { if (S.group.code === code && !g.paid[slow]) { g.slow = slow; render(); } }, 2400 + (g.members.length - 1) * 1700);
+  g.members.slice(0, -1).forEach((m, i) => later(() => S.group.code === code && settle(m), 1300 + i * 900));
+  later(() => { if (S.group.code === code && !g.paid[slow]) { g.slow = slow; render(); } }, 1500 + (g.members.length - 1) * 900);
 }
 
 /* ---------- meal finder: ranks real menu combinations against budget, diet and craving ---------- */
@@ -403,8 +403,8 @@ function advance() {
 }
 function rideAlong() {
   const my = ++ride;
-  const tick = () => { if (my !== ride || S.screen !== 'order' || isOpen() || active()?.done) return; advance(); render(); later(tick, 1900); };
-  later(tick, 1900);
+  const tick = () => { if (my !== ride || S.screen !== 'order' || isOpen() || active()?.done) return; advance(); render(); later(tick, 1300); };
+  later(tick, 1300);
 }
 function closeWeek() {
   if (S.group.step === 'pay' && !groupDone()) {
@@ -454,14 +454,14 @@ const A = {
     S.sheet = { k: 'pay', kind: v, amt: v === 'cart' ? bill().total : shares()[0].amt };
     MCP.call('food', 'get_payment_options', { amount: rs(S.sheet.amt) }, 'UPI apps available'); render();
   },
-  upi(v) { const s = S.sheet; s.busy = true; s.app = v; render(); later(() => { if (S.sheet !== s) return; S.sheet = null; MCP.call('food', 'check_payment_status', { app: v }, 'Payment successful'); paid(s.kind, s); render(); }, 1300); },
+  upi(v) { const s = S.sheet; s.busy = true; s.app = v; render(); later(() => { if (S.sheet !== s) return; S.sheet = null; MCP.call('food', 'check_payment_status', { app: v }, 'Payment successful'); paid(s.kind, s); render(); }, 800); },
   close() { if (S.sheet?.busy) return; S.sheet = null; render(); },
   track(v) { S.orderId = S.orders[v].id; go('order'); },
   gitem(v) { const g = S.group; g.item = CAKES.find(c => c.id === v); g.step = 'members'; render(); },
   splitcart() { if (closed()) return; S.group.item = { name: 'Your cart', price: bill().items, img: 'takeout_box', stops: cartCafes().map(c => [c.name, c.img || 'package', inCart(c.id)]) }; S.group.step = 'members'; go('group'); },
   gadd: v => { S.group.members.push(v); render(); }, gremove: v => { S.group.members = S.group.members.filter(m => m !== v); render(); },
   gsend() { sendLinks(); if (S.group.item.stops && S.group.step === 'pay') { S.cart = {}; S.coupon = null; } render(); },
-  nudge(v) { toast(`Reminder sent to ${v}.`); S.group.slow = null; render(); const c = S.group.code; later(() => S.group.code === c && settle(v), 1600); },
+  nudge(v) { toast(`Reminder sent to ${v}.`); S.group.slow = null; render(); const c = S.group.code; later(() => S.group.code === c && settle(v), 900); },
   gshare() { S.sheet = { k: 'link', code: S.group.code, amt: shares().at(-1).amt }; render(); },
   gtrack() { S.orderId = S.orders.find(o => o.group).id; go('order'); },
   gnew() { S.group = { step: 'pick', item: null, members: ['Meera', 'Divya'], paid: {} }; render(); },
@@ -478,7 +478,7 @@ const A = {
   csend(v) {
     const [id, f] = v.split('|'), c = S.coupons.find(x => x.id === id); c.status = 'sent'; c.to = f; S.sheet = null; if (S.coupon === id) S.coupon = null;
     MCP.call('campus', 'share_coupon', { code: c.code, to: f }, 'Waiting for their order'); toast(`Sent to ${f}.`); render();
-    later(() => { c.status = 'used'; S.coupons.unshift({ id: 'r' + Date.now(), amt: 20, code: `THANKS${f.toUpperCase()}`, from: `${f} used your coupon`, min: 60, status: 'mine' }); MCP.call('campus', 'reward_referral', { friend: f }, '₹20 coupon added'); toast(`${f} ordered. You earned a ₹20 coupon.`); render(); }, 3600);
+    later(() => { c.status = 'used'; S.coupons.unshift({ id: 'r' + Date.now(), amt: 20, code: `THANKS${f.toUpperCase()}`, from: `${f} used your coupon`, min: 60, status: 'mine' }); MCP.call('campus', 'reward_referral', { friend: f }, '₹20 coupon added'); toast(`${f} ordered. You earned a ₹20 coupon.`); render(); }, 2000);
   },
   scan() { S.scanned = true; S.coupons.unshift({ id: 'fest', amt: 40, code: 'FEST40', from: 'Bake House stall, college fest', min: 120, status: 'mine' }); MCP.call('campus', 'issue_coupon', { source: 'fest stall bill' }, 'FEST40 added'); toast('Coupon added from the fest stall.'); render(); },
   demo() { S.sheet = { k: 'demo' }; render(); },
