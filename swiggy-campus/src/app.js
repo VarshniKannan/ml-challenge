@@ -27,7 +27,7 @@ function fresh() {
   timers.forEach(clearTimeout); timers = [];
   return {
     clock: TIMES.thu, screen: 'welcome', tab: 'home', from: 'home', cafe: null, cart: {}, coupon: null, window: '7 to 8 pm',
-    budget: 350, spent: 160, query: '', meals: null, sheet: null, orders: [], placed: 0,
+    budget: 500, spent: 310, query: '', meals: null, sheet: null, orders: [], placed: 0,
     coupons: [{ id: 'c1', amt: 30, code: 'CHAI30', from: 'Bought at Chai Adda', min: 99, status: 'mine' }],
     scanned: false,
     group: { step: 'pick', item: null, members: ['Meera', 'Divya'], paid: {} },
@@ -62,6 +62,7 @@ const hms = s => { s = Math.max(0, s); const p = n => String(n).padStart(2, '0')
 const orderCloses = () => hms(at(6, 0) - S.clock);
 const dealsClose = () => hms(day() * 86400 + 22 * 3600 - S.clock);
 const shares = () => { const g = S.group, n = g.members.length + 1, t = g.item.price + FEE, b = Math.floor(t / n); return ['You', ...g.members].map((m, i) => ({ name: m, amt: b + (i < t % n ? 1 : 0) })); };
+const shareOver = () => { const o = shares()[0].amt - left(); return S.group.paid.You || o <= 0 ? '' : `<p class="warn">Your share is ${rs(o)} over this week’s food money.</p>`; };
 const groupDone = () => S.group.step === 'pay' && shares().every(s => S.group.paid[s.name]);
 const zoneOrders = () => WEEKS.reduce((a, b) => a + b, 0) + S.placed;
 const pct = (a, b) => Math.min(100, Math.round(a / b * 100));
@@ -184,13 +185,13 @@ V.group = () => {
   const sh = shares(), t = g.item.price + FEE, n = sh.filter(s => g.paid[s.name]).length, all = n === sh.length;
   if (g.step === 'members') return bar('Split the bill') + `<div class="pad" style="padding-top:0"><div class="row"><span class="thumb">${img(g.item.img)}</span><span class="grow"><h2 style="font-size:20px">${g.item.name}</h2><span class="mute">${rs(t)} with ${rs(FEE)} delivery</span></span></div>
     <div class="center" style="margin:16px 0;background:var(--peach);border-radius:24px;padding:16px"><div class="big" style="color:var(--o2)">${rs(sh.at(-1).amt)}</div><p>each, for ${plural(sh.length, 'person').replace('persons', 'people')}</p>${sh[0].amt !== sh.at(-1).amt ? `<p class="mute sm">Leftover rupees go to the first ${plural(t % sh.length, 'person').replace('persons', 'people')}.</p>` : ''}</div>
-    ${sh.map(s => `<div class="mem"><span class="av">${s.name[0]}</span><b class="grow">${s.name}</b><span>${rs(s.amt)}</span>${s.name === 'You' ? '' : `<button class="ico" data-a="gremove" data-v="${s.name}" aria-label="Remove ${s.name}">${ic('x')}</button>`}</div>`).join('')}
+    ${shareOver()}${sh.map(s => `<div class="mem"><span class="av">${s.name[0]}</span><b class="grow">${s.name}</b><span>${rs(s.amt)}</span>${s.name === 'You' ? '' : `<button class="ico" data-a="gremove" data-v="${s.name}" aria-label="Remove ${s.name}">${ic('x')}</button>`}</div>`).join('')}
     <h2 class="grp" style="margin-bottom:8px">Add friends</h2><div class="chips">${FRIENDS.filter(f => !g.members.includes(f)).map(f => `<button class="chip" data-a="gadd" data-v="${f}">+ ${f}</button>`).join('')}</div>
     <button class="btn gap" data-a="gsend" ${g.members.length ? '' : 'disabled'}>Send ${plural(sh.length, 'payment link')}</button></div>`;
   return bar(all ? 'Order placed' : 'Waiting for everyone') + `<div class="pad" style="padding-top:0">
     <div class="ring ${all ? 'done' : ''}" style="--p:${n / sh.length * 100}"><div>${img(g.item.img)}<span class="num">${n} of ${sh.length} paid</span></div></div>
     <p class="center" style="margin-bottom:8px">${all ? `<b>Everyone paid, so ${esc(g.item.name)} is booked for Friday.</b>` : `The café gets this order when all ${sh.length} have paid. If someone hasn’t by midnight, everyone is refunded.`}</p>
-    ${sh.map(s => { const p = g.paid[s.name]; return `<div class="mem ${p ? 'paid' : ''}"><span class="av">${s.name[0]}</span><span class="grow"><b>${s.name}</b><br><span class="mute sm">${rs(s.amt)} to Swiggy</span></span>${p ? `<span class="good row" style="gap:4px">${ic('check')}Paid</span>` : s.name === 'You' ? `<button class="sbtn f" data-a="pay" data-v="share">Pay ${rs(s.amt)}</button>` : g.slow === s.name ? `<button class="sbtn" data-a="nudge" data-v="${s.name}">Remind</button>` : '<span class="mute">Waiting</span>'}</div>`; }).join('')}
+    ${shareOver()}${sh.map(s => { const p = g.paid[s.name]; return `<div class="mem ${p ? 'paid' : ''}"><span class="av">${s.name[0]}</span><span class="grow"><b>${s.name}</b><br><span class="mute sm">${rs(s.amt)} to Swiggy</span></span>${p ? `<span class="good row" style="gap:4px">${ic('check')}Paid</span>` : s.name === 'You' ? `<button class="sbtn f" data-a="pay" data-v="share">Pay ${rs(s.amt)}</button>` : g.slow === s.name ? `<button class="sbtn" data-a="nudge" data-v="${s.name}">Remind</button>` : '<span class="mute">Waiting</span>'}</div>`; }).join('')}
     ${all ? `<div class="pair"><button class="btn" data-a="gtrack">See the order</button><button class="btn alt" data-a="gnew">Start another group order</button></div>` : `<div class="pair"><button class="btn alt" data-a="gshare">Share group link</button><button class="btn" disabled>${ic('lock')} Order locked, ${sh.length - n} left to pay</button></div>`}</div>`;
 };
 
@@ -236,7 +237,7 @@ V.coupons = () => bar('Coupons') + `<div class="pad" style="padding-top:0"><p cl
 V.zone = () => {
   const n = zoneOrders(), ok = n >= ZONE_GOAL, w = [...WEEKS]; w[5] += S.placed;
   return bar(ok ? 'New zone unlocked' : 'Growing this zone') + `<div class="pad" style="padding-top:0">
-    <p style="margin-bottom:12px">${ok ? `${COLLEGE.name} crossed ${ZONE_GOAL} orders. Next step is alternate-day delivery.` : `${ZONE_GOAL - n} more orders and delivery moves from Fridays to alternate days.`}</p>
+    <p style="margin-bottom:12px">${ok ? `${COLLEGE.name} reached ${ZONE_GOAL} orders. Next step is alternate-day delivery.` : `${ZONE_GOAL - n} more orders and delivery moves from Fridays to alternate days.`}</p>
     <ol class="ladder"><li class="${ok ? '' : 'on'}"><b>Fridays</b>${ok ? 'Done' : 'You are here'}</li><li class="${ok ? 'on' : ''}"><b>Alternate days</b>${ok ? 'Starts next week' : `At ${ZONE_GOAL} orders`}</li><li><b>Instant</b>Like any city zone</li></ol>
     <h2 class="sec">Orders each Friday</h2>
     <div class="bars">${w.map((v, i) => `<div>${v}<i style="height:${v / Math.max(...w) * 68}%"></i><small>${i === 5 ? 'This' : 'Wk ' + (i + 1)}</small></div>`).join('')}</div>
@@ -257,9 +258,9 @@ const SH = {
 const STEPS = [
   { t: 'A remote college', d: 'No Swiggy zone nearby, so the app opens in Friday mode.', on: ['welcome'] },
   { t: 'Friday slots and timer', d: 'Each café has limited slots. They drop while the clock runs.', on: ['home', 'cafe'] },
+  { t: 'Meals that fit your money', d: 'Type a budget and a craving.', on: ['plan'] },
   { t: 'Many cafés, one delivery fee', d: 'Three cafés in one cart, ₹15 once. Warns when over budget.', on: ['cart'] },
   { t: 'Group order, everyone pays', d: 'The order stays locked until the last person has paid.', on: ['group'] },
-  { t: 'Meals that fit your money', d: 'Type a budget and a craving.', on: ['plan'] },
   { t: 'Closing-time deals', d: 'Leftovers at a discount or buy 1, get 1 free.', on: ['deals'] },
   { t: 'Coupons that travel', d: 'From café and fest stalls to friends, and back to you.', on: ['coupons'] },
   { t: 'Students deliver', d: 'Day scholars pick free slots and ride on Friday.', on: ['earn', 'order'] },
@@ -371,7 +372,7 @@ function sendLinks() {
 /* ---------- meal finder: ranks real menu combinations against budget, diet and craving ---------- */
 function findMeals(q) {
   S.query = q; const t = q.toLowerCase(), num = +(t.match(/\d{2,4}/) || [])[0] || Math.max(0, left());
-  const cap = Math.min(num, Math.max(0, left()));
+  const over = left() < 60 && num > left(), cap = over ? num : Math.min(num, left());   // 60 is the cheapest meal with delivery
   const meat = /non.?veg|chicken|biryani/.test(t), diet = !meat && /\bveg/.test(t) ? 'v' : /\begg/.test(t) ? 've' : 'ven';
   const want = [['spicy', /spic|hot|masala/], ['light', /light|small|snack/], ['sweet', /sweet|dessert|cake|ice/], ['filling', /fill|heavy|hungry|full/]].filter(w => w[1].test(t)).map(w => w[0]);
   const snack = /snack|light/.test(t), sweet = want.includes('sweet');
@@ -386,9 +387,9 @@ function findMeals(q) {
   }
   out.sort((a, b) => b.score - a.score);
   const list = []; for (const m of out) if (list.length < 3 && !list.some(l => l.items[0] === m.items[0] || l.items.map(i => i.id).sort().join() === m.items.map(i => i.id).sort().join())) list.push(m);
-  list.forEach(m => { const cs = new Set(m.items.map(i => i.cafe)).size; m.why = `${m.hit.length ? m.hit.join(' and ').replace(/^./, c => c.toUpperCase()) + '. ' : ''}${cs > 1 ? `From ${cs} cafés, ` : 'From one café, '}delivery included. Leaves you ${rs(left() - m.total)}.`; });
+  list.forEach(m => { const cs = new Set(m.items.map(i => i.cafe)).size; m.why = `${m.hit.length ? m.hit.join(' and ').replace(/^./, c => c.toUpperCase()) + '. ' : ''}${cs > 1 ? `From ${cs} cafés, ` : 'From one café, '}delivery included. ${m.total > left() ? `${rs(m.total - left())} over this week’s money.` : `Leaves you ${rs(left() - m.total)}.`}`; });
   const min = lead.length ? Math.min(...lead.map(i => i.price)) + FEE : 0;
-  S.meals = { list, say: list.length ? (cap < num ? `You asked for ${rs(num)}, but ${rs(cap)} is left this week, so these fit that.` : `Best matches under ${rs(cap)} with delivery:`) : min ? `The cheapest match is ${rs(min)} with delivery. Try a higher amount.` : 'Nothing with free slots matches. Try another craving.' };
+  S.meals = { list, say: list.length ? (over ? `Only ${rs(left())} of this week’s food money is left, so these would go over.` : cap < num ? `You asked for ${rs(num)}, but ${rs(cap)} is left this week, so these fit that.` : `Best matches under ${rs(cap)} with delivery:`) : min ? `The cheapest match is ${rs(min)} with delivery. Try a higher amount.` : 'Nothing with free slots matches. Try another craving.' };
   MCP.call('food', 'search_menu', { query: q || 'anything', address: COLLEGE.hostel }, `${pool.length} dishes ranked by budget and craving`);
 }
 
@@ -422,11 +423,11 @@ function setTime(k) {
 
 /* ---------- jump points for the demo ---------- */
 function jump(i) {
-  S.sheet = null; const s = STEPS[i].on[0];
-  if (i !== 7 && i !== 8 && i !== 5 && !isOpen()) setTime('thu');
-  if (i === 2 && !count()) ['biryani', 'coffee', 'slice'].forEach(k => slotsLeft(cafe(ITEMS[k].cafe)) > 0 && change(k, 1));
-  if (i === 5 && !dealsOpen()) setTime(isOpen() ? 'thu' : 'late');
-  go(s);
+  S.sheet = null; const to = STEPS[i].on[0];
+  if (!isOpen() && ['welcome', 'home', 'plan', 'cart', 'group'].includes(to)) setTime('thu');
+  if (to === 'cart' && cartCafes().length < 3) { S.cart = {}; S.coupon = null; ['biryani', 'coffee', 'slice'].forEach(k => slotsLeft(cafe(ITEMS[k].cafe)) > 0 && change(k, 1)); }
+  if (to === 'deals' && !dealsOpen()) setTime(isOpen() ? 'thu' : 'late');
+  go(to);
 }
 
 /* ---------- actions ---------- */

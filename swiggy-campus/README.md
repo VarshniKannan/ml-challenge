@@ -14,14 +14,14 @@ Press **Restart demo** first. The steps match the numbers in the left panel.
 |---|---|---|
 | 0:00 | Stay on the first screen | "Our college is 27 km from the nearest Swiggy zone. Students only have a few village cafés. Swiggy can't run daily delivery here without knowing if there is demand." |
 | 0:15 | Tap **Order for Friday**, scroll the cafés | "So we start with one day. Order Saturday to Thursday, get it on Friday. These are small kitchens, so slots are limited and the timer keeps running." |
-| 0:35 | Click step 3, then **Swap and save**, then use the coupon | "Three cafés, one cart, one ₹15 delivery fee, because one student collects everything. The app also warns me when I'm about to overspend and offers a cheaper swap." |
-| 1:00 | Pay with GPay, show the hand-over code | "Paid and booked for Friday." |
-| 1:10 | Click step 4, pick the cake, add two friends, send links, pay your share, tap **Remind** | "For a birthday cake, all five pay Swiggy directly. The café gets nothing until the fifth person pays, so nobody is left chasing friends for money." |
-| 1:40 | Click step 5, tap **₹120, spicy, veg** | "I type my budget and what I feel like, and it suggests full meals with delivery included." |
+| 0:35 | Click step 3, tap **₹120, spicy, veg** (don't add the meal) | "I type my budget and what I feel like, and it suggests full meals with delivery included." |
+| 0:50 | Click step 4, then **Swap and save**, then use the coupon | "Three cafés, one cart, one ₹15 delivery fee, because one student collects everything. The app also warns me when I'm about to overspend and offers a cheaper swap." |
+| 1:15 | Pay with GPay, show the hand-over code | "Paid and booked for Friday." |
+| 1:25 | Click step 5, pick the birthday cake, add two friends, send links, pay your share, tap **Remind** | "For a birthday cake, all five pay Swiggy directly. The café gets nothing until the fifth person pays, so nobody is left chasing friends for money." |
 | 1:55 | Click step 6, claim a deal | "Near closing time, cafés sell leftovers at a discount or buy one get one, so less food is wasted." |
 | 2:05 | Click step 7, scan, then share a coupon | "Buying at a café or its fest stall gives a coupon. I share it, my friend orders, and I earn another." |
 | 2:20 | Click step 8, pick a slot, confirm, skip to Friday, tap through the run | "Day scholars already bring things for hostel friends. Now they choose their free slot and get paid for it." |
-| 2:45 | Click step 9 | "We just crossed 300 orders. Swiggy now has proof, so this college moves to alternate days, and later to instant delivery." |
+| 2:45 | Click step 9 | "We just reached 300 orders. Swiggy now has proof, so this college moves to alternate days, and later to instant delivery." |
 
 The count starts at 296. The three-café cart adds 3 and the cake adds 1, so the zone unlocks only if you do both.
 
