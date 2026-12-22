@@ -1,14 +1,12 @@
 Hey! So, our college is out in a remote village, and everyday Swiggy doesn't reach us.
 
-How do we prove it? We ask Swiggy, through Swiggy MCP.
+So we checked. This is real Swiggy, connected to our app through Swiggy MCP.
 
-Meet Tom, our demo student. One sign-in, and the app finds Tom's addresses.
+At one saved address, a search for biryani finds ten open restaurants.
 
-At Tom's home in the city, restaurants show up. It's a demo account, so these names are made up.
+But at our own college, the same search finds zero. That's the gap we want to fill!
 
-But at Tom's college, nothing comes back. That's the gap we want to fill!
-
-And don't worry, it only looks things up. It can't order or pay.
+The calls marked Live are real, and they only look things up. They can't order or pay.
 
 Our fix? Order from Saturday to Thursday, and dinner shows up on Friday night.
 
@@ -22,7 +20,7 @@ Going over budget? No stress, the app finds you a cheaper swap.
 
 Pay by UPI, and you're booked for Friday, with a hand-over code.
 
-And on the right are the MCP calls behind each tap. For ordering and paying, they're simulated.
+And on the right are the MCP calls behind each tap. In this part, they're simulated.
 
 Birthday coming up? In a group order, everyone pays Swiggy directly, so nobody owes anybody.
 

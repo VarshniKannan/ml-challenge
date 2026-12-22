@@ -6,7 +6,7 @@ Open `dist/swiggy-campus.html` in a browser. It is one file and works offline, o
 
 After editing anything in `src/`, run `node build.js` to rebuild that file.
 
-`walkthrough.mp4` is a recording of the demo, including the Swiggy MCP check, with captions at the bottom and a computer-generated male voice, with no music. The check in the video uses a demo account for Tom, a made-up student, and says so on screen and in the voice-over. `walkthrough-no-voice.mp4` is an earlier recording without the MCP check. It has soft music and clicks but no voice. `voice-script.txt` holds the spoken lines, for recording them in another voice.
+`walkthrough.mp4` is a recording of the demo, including the Swiggy MCP check, with captions at the bottom and a computer-generated male voice, with no music. The check near the start uses two screenshots of real, signed-in Swiggy look-ups made with this app: a search for biryani found 10 open restaurants at another saved address and 0 at the college. Everything after it is simulated. `walkthrough-no-voice.mp4` is an earlier recording without the MCP check. It has soft music and clicks but no voice. `voice-script.txt` holds the spoken lines, for recording them in another voice.
 
 ## Video script (about 3 minutes)
 
@@ -45,7 +45,7 @@ Add your college as an address in the Swiggy app first. If few or no restaurants
 
 To practise without a Swiggy account, run `node live/test-server.js` instead. It uses made-up results, and the app says it is a demo account.
 
-This was tested against a stand-in server built from Swiggy's documentation, not against Swiggy itself. Try it once before relying on it in a demo.
+The connector has been run against real Swiggy: sign-in, `get_addresses` and `search_restaurants` returned live results on 22 and 23 December 2026. The other look-ups have only been tested against the stand-in server.
 
 ## Swiggy MCP
 
