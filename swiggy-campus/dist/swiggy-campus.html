@@ -261,7 +261,7 @@ s{color:var(--mute);font-weight:400}
   </main>
   <aside class="log" aria-label="Swiggy MCP calls">
     <h2>Behind the screen</h2>
-    <p>Each tap and the call it makes. Responses are simulated.</p>
+    <p id="lognote">Each tap and the call it makes. Responses are simulated.</p>
     <div class="key"><span class="srv food">Swiggy Food MCP</span><span class="srv im">Instamart MCP</span><span class="srv campus">New campus layer</span></div>
     <ol id="log"></ol>
   </aside>
@@ -334,18 +334,50 @@ const SHIFTS = [
 const WEEKS = [18, 34, 47, 52, 66, 79];   // Friday orders over the six-week trial (sums to 296)
 const ZONE_GOAL = 300;
 
-// Stand-in for the Swiggy MCP servers. Nothing leaves the browser.
+// Stand-in for the Swiggy MCP servers. Nothing leaves the browser, except real look-ups made through live/server.js (LIVE, below).
 // Tool names on "food" and "im" follow Swiggy's Builders Club docs; arguments are shortened.
 // "campus" calls do not exist on Swiggy MCP today. They are what this proposal adds.
 const MCP = {
   servers: { food: 'https://mcp.swiggy.com/food', im: 'https://mcp.swiggy.com/im', campus: 'new' },
   calls: [],
   onCall: null,
-  call(server, tool, args = {}, result = '') {
-    this.calls.unshift({ n: (this.calls[0]?.n || 0) + 1, server, tool, args, result });
+  call(server, tool, args = {}, result = '', live = false) {
+    this.calls.unshift({ n: (this.calls[0]?.n || 0) + 1, server, tool, args, result, live });
     this.calls.length = Math.min(this.calls.length, 40);
     if (this.onCall) this.onCall();
   },
+};
+
+// Real, read-only Swiggy MCP. Works only when the app is opened through `node live/server.js`.
+const LIVE = {
+  on: false, signedIn: false, busy: false, error: '', addresses: null, showText: false, address: null, kind: 'restaurants', q: 'biryani', result: null,
+  KINDS: { restaurants: ['food', 'search_restaurants', 'Restaurants'], dishes: ['food', 'search_menu', 'Dishes'], products: ['im', 'search_products', 'Instamart'] },
+  async start() {
+    if (location.protocol !== 'http:' || location.hostname !== 'localhost') return false;
+    try { const s = await (await fetch('/api/status')).json(); this.on = s.live === true; this.signedIn = !!s.signedIn; } catch { this.on = false; }
+    return this.on;
+  },
+  async ask(server, tool, args) {
+    const r = await fetch('/api/call', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Campus': '1' }, body: JSON.stringify({ server, tool, args }) });
+    const d = await r.json();
+    if (d.needLogin) this.signedIn = false;
+    if (!r.ok) throw new Error(d.error || 'That look-up did not work.');
+    return d;
+  },
+  // Finds the list of results in a reply, or null when the reply has none we recognise.
+  list(data) {
+    const queue = [data]; let empty = null;
+    while (queue.length) {
+      const x = queue.shift(); if (!x || typeof x !== 'object') continue;
+      for (const [k, v] of Object.entries(x)) {
+        if (!Array.isArray(v)) { queue.push(v); continue; }
+        if (v.some(i => i && typeof i === 'object' && this.name(i))) return v.filter(i => i && this.name(i));
+        if (!v.length && /restaurant|dish|item|menu|product|result/i.test(k)) empty = [];
+      }
+    }
+    return empty;
+  },
+  name: i => [i.name, i.displayName, i.productName, i.title, i.restaurantName].find(n => typeof n === 'string' && n) || '',
 };
 
 'use strict';
@@ -597,12 +629,37 @@ V.zone = () => {
     <p class="mute sm">Sample figures for this prototype.</p></div>`;
 };
 
+V.live = () => {
+  const L = LIVE, err = L.error ? `<div class="warn"><h3>That didn’t work</h3><p>${esc(L.error)}</p></div>` : '', wait = L.busy ? '<div class="spin"></div><p class="center mute">Asking Swiggy</p>' : '';
+  if (!L.signedIn) return bar('Real Swiggy check') + `<div class="pad" style="padding-top:0">${err}<p>Sign in with your own Swiggy number to see what Swiggy really delivers at your college.</p>
+    <p class="mute gap">This only looks things up. It can’t change your cart, order or pay.</p><a class="btn gap" style="text-decoration:none" href="/login">Sign in to Swiggy</a></div>`;
+  const label = (a, i) => esc(String(a.category || a.annotation || a.label || a.tag || `Address ${i + 1}`)), text = a => esc(String(a.addressLine || a.address || ''));
+  const R = L.result, open = R?.list?.filter(x => !x.availabilityStatus || x.availabilityStatus === 'OPEN');
+  return bar('Real Swiggy check', '<button class="sbtn" data-a="lout">Sign out</button>') + `<div class="pad" style="padding-top:0">${err}
+    ${L.addresses ? L.addresses.length ? `<h2 class="grp" style="margin:0 0 8px">Your saved addresses</h2><div class="chips">${L.addresses.map((a, i) => `<button class="chip" ${L.address === a.id ? 'style="background:var(--o2);color:#fff"' : ''} aria-pressed="${L.address === a.id}" data-a="laddr" data-v="${i}">${label(a, i)}${L.showText ? `<br><span class="sm">${text(a)}</span>` : ''}</button>`).join('')}</div>
+      <button class="reset" data-a="ltext">${L.showText ? 'Hide' : 'Show'} full addresses</button>` : '<p>No saved addresses. Add your college as an address in the Swiggy app, then come back.</p>' : L.busy ? '' : '<button class="btn" data-a="lload">Load my addresses</button>'}
+    ${L.address ? `<div class="seg gap" style="margin-bottom:10px">${Object.entries(L.KINDS).map(([k, v]) => `<button class="${L.kind === k ? 'on' : ''}" aria-pressed="${L.kind === k}" data-a="lkind" data-v="${k}">${v[2]}</button>`).join('')}</div>
+      <form class="ask" data-f="live"><input id="lq" aria-label="Search Swiggy" autocomplete="off" value="${esc(L.q)}"><button class="btn">Search</button></form>` : ''}
+    ${wait}${R && !L.busy ? open ? `<div class="center" style="background:var(--peach);border-radius:24px;padding:16px;margin:12px 0"><div class="big" style="color:var(--o2)">${open.length}</div><p>${open.length ? `open result${open.length === 1 ? '' : 's'} for “${esc(R.q)}” at this address, from Swiggy just now` : R.list.length ? `open results for “${esc(R.q)}”. Swiggy lists ${R.list.length} here, but all are closed right now.` : `results for “${esc(R.q)}” from Swiggy at this address`}</p></div>
+        ${open.length ? open.slice(0, 8).map(x => `<div class="mem"><b class="grow">${esc(LIVE.name(x))}</b></div>`).join('') : R.list.length ? '' : '<button class="btn" data-a="tab" data-v="home">See how Swiggy Campus fills this gap</button>'}`
+      : `<h2 class="grp">Swiggy’s answer</h2><p class="sm" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(R.text.slice(0, 1500) || 'Swiggy sent an empty answer.')}</p>` : ''}</div>`;
+};
+async function liveAsk(server, tool, args, done) {
+  if (LIVE.busy) return;
+  LIVE.busy = true; LIVE.error = ''; render();
+  try { const d = await LIVE.ask(server, tool, args), note = done(d); MCP.call(server, tool, { ...args, ...(args.addressId ? { addressId: 'hidden' } : {}) }, note, true); }
+  catch (e) { LIVE.error = e instanceof TypeError ? 'The local server is not running. Start it again with: node live/server.js' : e.message; }
+  LIVE.busy = false; render();
+}
+const liveAddresses = () => liveAsk('food', 'get_addresses', {}, d => { LIVE.addresses = (d.data?.addresses || []).filter(a => a && a.id); if (!d.data?.addresses) throw new Error('Swiggy’s address list came back in a form this app does not know.'); return plural(LIVE.addresses.length, 'address').replace('addresss', 'addresses'); });
+const liveSearch = () => { const [srv, tool] = LIVE.KINDS[LIVE.kind], q = LIVE.q.trim(); if (!q) return; LIVE.result = null; return liveAsk(srv, tool, { addressId: LIVE.address, query: q }, d => { const list = LIVE.list(d.data); LIVE.result = { q, list, text: d.text || '' }; return list ? `${plural(list.length, 'result')}, ${list.filter(x => !x.availabilityStatus || x.availabilityStatus === 'OPEN').length} open` : 'Answer received'; }); };
+
 /* ---------- sheets ---------- */
 const SH = {
   pay: s => s.busy ? `<div class="center"><h2>Confirming ${rs(s.amt)}</h2><div class="spin"></div><p class="mute">Waiting for ${s.app}</p></div>` : `<h2>Pay ${rs(s.amt)}</h2><p class="mute">Straight to Swiggy by UPI</p>${['GPay', 'PhonePe', 'Paytm'].map(u => `<button class="upi" data-a="upi" data-v="${u}"><i>${u[0]}</i>${u}</button>`).join('')}<p class="mute sm gap">Prototype. No money moves.</p>`,
   share: s => `<h2>${s.title}</h2><p class="mute" style="margin-bottom:12px">${s.text}</p><div class="chips">${FRIENDS.slice(0, 6).map(f => `<button class="chip" data-a="csend" data-v="${s.id}|${f}">${f}</button>`).join('')}</div>`,
   link: s => `<h2>Group link</h2><p class="mute">Anyone in the group can open it and pay their own ${rs(s.amt)}.</p><div class="code"><b style="overflow-wrap:anywhere">campus.example/g/${s.code}</b></div><button class="btn" data-a="copy" data-v="campus.example/g/${s.code}">Copy link</button>`,
-  demo: () => `<h2>Demo controls</h2>${clockHtml()}<h2 class="grp">Jump to</h2>${STEPS.map((s, i) => `<button class="upi" data-a="jump" data-v="${i}">${s.t}</button>`).join('')}<h2 class="grp" style="margin-bottom:8px">Swiggy MCP calls</h2><ol class="minilog">${logHtml(6)}</ol><button class="reset" data-a="reset">Restart demo</button>`,
+  demo: () => `<h2>Demo controls</h2>${clockHtml()}<h2 class="grp">Jump to</h2>${STEPS.map((s, i) => `<button class="upi" data-a="jump" data-v="${i}">${s.t}</button>`).join('')}<h2 class="grp" style="margin-bottom:8px">Swiggy MCP calls</h2><ol class="minilog">${logHtml(6)}</ol>${LIVE.on ? '<button class="btn alt gap" data-a="go" data-v="live">Check with real Swiggy</button>' : ''}<button class="reset" data-a="reset">Restart demo</button>`,
 };
 
 /* ---------- guide and log ---------- */
@@ -618,14 +675,14 @@ const STEPS = [
   { t: 'A new zone for Swiggy', d: 'Demand is proven first: Fridays, then alternate days, then instant.', on: ['zone'] },
 ];
 const clockHtml = () => `<div class="clock"><h2>Set the time</h2><div class="seg">${[['thu', 'Thu 9:12 pm'], ['fri', 'Fri 7:02 pm'], ['late', 'Fri 9:12 pm']].map(([k, l]) => { const on = Math.abs(S.clock - TIMES[k]) < 5400; return `<button class="${on ? 'on' : ''}" aria-pressed="${on}" data-a="time" data-v="${k}">${l}</button>`; }).join('')}</div></div>`;
-const logHtml = n => MCP.calls.slice(0, n).map(c => `<li class="${c.server}"><b><i></i>${c.tool}</b><code>${esc(Object.entries(c.args).map(([k, v]) => `${k}: ${v}`).join(', '))}</code>${esc(c.result)}</li>`).join('') || '<li>Tap through the app to see calls here.</li>';
+const logHtml = n => MCP.calls.slice(0, n).map(c => `<li class="${c.server}"><b><i></i>${c.tool}</b>${c.live ? ' <span class="tag">Live</span>' : ''}<code>${esc(Object.entries(c.args).map(([k, v]) => `${k}: ${v}`).join(', '))}</code>${esc(c.result)}</li>`).join('') || '<li>Tap through the app to see calls here.</li>';
 MCP.onCall = () => { $('log').innerHTML = logHtml(40); };
 
 /* ---------- render ---------- */
 let lastScreen = '';
 function render() {
   const view = $('view'), y = view.scrollTop, shelf = view.querySelector('.shelf')?.scrollLeft || 0, sheetWas = $('sheet').dataset.k || '';
-  const f = document.activeElement, key = f?.dataset?.a ? `[data-a="${f.dataset.a}"][data-v="${f.dataset.v || ''}"]` : f?.id === 'q' ? '#q' : null;
+  const f = document.activeElement, key = f?.dataset?.a ? `[data-a="${f.dataset.a}"][data-v="${f.dataset.v || ''}"]` : ['q', 'lq'].includes(f?.id) ? '#' + f.id : null;
   view.innerHTML = V[S.screen]();
   const id = S.screen + (S.cafe || '') + S.group.step;
   if (id !== lastScreen) { view.scrollTop = 0; lastScreen = id; } else { view.scrollTop = y; const s = view.querySelector('.shelf'); if (s) s.scrollLeft = shelf; }
@@ -638,11 +695,11 @@ function render() {
   $('sheet').className = 'sheetwrap' + (sheetWas && k ? ' quiet' : ''); $('sheet').dataset.k = k;
   $('sheet').innerHTML = S.sheet ? `<button class="scrim" data-a="close" aria-label="Close"></button><div class="sheet" role="dialog" aria-modal="true" tabindex="-1">${SH[S.sheet.k](S.sheet)}</div>` : '';
   const at = S.screen === 'order' && isOpen() ? (active().group ? 'group' : 'cart') : S.screen, on = STEPS.findIndex(s => s.on.includes(at)), sy = document.querySelector('.steps')?.scrollTop || 0;
-  $('guide').innerHTML = `<h1>Swiggy Campus</h1><p>Friday food for colleges Swiggy can’t reach yet.</p><ol class="steps">${STEPS.map((s, i) => `<li><button class="${i === on ? 'on' : ''}" data-a="jump" data-v="${i}"><i>${i + 1}</i><span><b>${s.t}</b><small>${s.d}</small></span></button></li>`).join('')}</ol>${clockHtml()}<button class="reset" data-a="reset">Restart demo</button><p class="fine">Concept prototype with sample data. Not an official Swiggy app.</p>`;
+  $('guide').innerHTML = `<h1>Swiggy Campus</h1><p>Friday food for colleges Swiggy can’t reach yet.</p><ol class="steps">${STEPS.map((s, i) => `<li><button class="${i === on ? 'on' : ''}" data-a="jump" data-v="${i}"><i>${i + 1}</i><span><b>${s.t}</b><small>${s.d}</small></span></button></li>`).join('')}</ol>${clockHtml()}<button class="reset" data-a="reset">Restart demo</button>${LIVE.on ? '<button class="btn alt" style="margin-top:8px;background:#fff" data-a="go" data-v="live">Check with real Swiggy</button>' : ''}<p class="fine">Concept prototype with sample data. Not an official Swiggy app.</p>`;
   document.querySelector('.steps').scrollTop = sy;
   if (S.sheet && !sheetWas) document.querySelector('.sheet').focus({ preventScroll: true });
   else if (key) document.querySelector(key)?.focus({ preventScroll: true });
-  if (key === '#q') { const q = $('q'); if (q) q.setSelectionRange(q.value.length, q.value.length); }
+  if (key?.[0] === '#') { const q = document.querySelector(key); if (q) q.setSelectionRange(q.value.length, q.value.length); }
 }
 let toastT;
 function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('show'), 3000); }
@@ -833,12 +890,16 @@ const A = {
   scan() { S.scanned = true; S.coupons.unshift({ id: 'fest', amt: 40, code: 'FEST40', from: 'Bake House stall, college fest', min: 120, status: 'mine' }); MCP.call('campus', 'issue_coupon', { source: 'fest stall bill' }, 'FEST40 added'); toast('Coupon added from the fest stall.'); render(); },
   demo() { S.sheet = { k: 'demo' }; render(); },
   time(v) { setTime(v); render(); $('view').scrollTop = 0; },
+  lload: () => liveAddresses(), ltext() { LIVE.showText = !LIVE.showText; render(); },
+  laddr(v) { LIVE.address = LIVE.addresses[v].id; LIVE.result = null; liveSearch(); },
+  lkind(v) { LIVE.kind = v; LIVE.result = null; liveSearch(); },
+  lout() { fetch('/api/logout', { method: 'POST', headers: { 'X-Campus': '1' } }).catch(() => {}); Object.assign(LIVE, { signedIn: false, addresses: null, address: null, result: null, error: '', showText: false }); render(); },
   jump: v => jump(+v),
   reset() { S = fresh(); MCP.calls = []; MCP.onCall(); $('toast').classList.remove('show'); render(); },
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a](b.dataset.v); });
-document.addEventListener('submit', e => { e.preventDefault(); if (e.target.dataset.f === 'plan') { findMeals($('q').value.trim()); render(); } });
-document.addEventListener('input', e => { if (e.target.id === 'q') S.query = e.target.value; });
+document.addEventListener('submit', e => { e.preventDefault(); if (e.target.dataset.f === 'live') liveSearch(); if (e.target.dataset.f === 'plan') { findMeals($('q').value.trim()); render(); } });
+document.addEventListener('input', e => { if (e.target.id === 'q') S.query = e.target.value; if (e.target.id === 'lq') LIVE.q = e.target.value; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.sheet) A.close(); });
 
 /* ---------- clock: real seconds, plus other students taking slots ---------- */
@@ -860,6 +921,11 @@ setInterval(() => {
 }, 1000);
 
 S = fresh(); MCP.onCall(); render();
+LIVE.start().then(on => {
+  if (!on) return;
+  $('lognote').textContent = 'Each tap and the call it makes. Calls marked Live are real. The rest are simulated.';
+  if (location.hash === '#live') { history.replaceState(null, '', location.pathname); go('live'); if (LIVE.signedIn) liveAddresses(); } else render();
+});
 </script>
 </body>
 </html>

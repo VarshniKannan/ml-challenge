@@ -1,37 +1,37 @@
-Our college is in a remote village. Everyday Swiggy delivery does not reach us.
+Hey! So, our college is out in a remote village, and everyday Swiggy doesn't reach us.
 
-So students order from Saturday to Thursday, and the food comes on Friday evening.
+Our fix? Order from Saturday to Thursday, and dinner shows up on Friday night.
 
-Village cafés are small, so slots are limited, and the timer keeps running.
+Village cafés are small, so slots are limited, and the clock's ticking.
 
-Type your budget and your craving, and get full meals that fit.
+Short on cash? Just type your budget and your craving, and get full meals that fit.
 
-Three cafés, one cart, and only one fifteen rupee delivery fee.
+Now the fun part! Three cafés, one cart, and just one fifteen rupee delivery fee!
 
-Going over budget? The app warns you and offers a cheaper swap.
+Going over budget? No stress, the app finds you a cheaper swap.
 
-Pay by UPI, and it is booked for Friday, with a hand-over code.
+Pay by UPI, and you're booked for Friday, with a hand-over code.
 
-On the right are the Swiggy MCP calls behind each tap, simulated in this prototype.
+Over on the right, you can see the Swiggy MCP calls behind each tap, simulated in this prototype.
 
-In a group order, everyone pays Swiggy directly, so nobody owes anybody.
+Birthday coming up? In a group order, everyone pays Swiggy directly, so nobody owes anybody.
 
-Add friends, and each share updates by itself.
+Add your friends, and each share updates by itself.
 
-The order stays locked until all five have paid.
+And the order stays locked until all five have paid.
 
-The fifth payment comes in, and only then is the order placed.
+There's the fifth payment, and now the order goes through!
 
-Near closing time, leftovers go at a discount, or buy one, get one free.
+Close to closing time, leftovers get cheaper, or it's buy one, get one free.
 
-Get a coupon from a café or a fest stall, then share it with a friend.
+Grab a coupon from a café, or a stall at the fest, and share it with a friend.
 
-When your friend orders, you earn another coupon.
+When your friend orders, you get another one. Nice!
 
-Day scholars choose the Friday slots when they are free.
+And who delivers? Day scholars, in the Friday slots they choose.
 
-They collect from every café and ride to the hostel once.
+They pick up from every café, and ride to the hostel just once.
 
-Now they get paid for something they already do for friends.
+So they get paid for something they already do for friends.
 
-At three hundred orders, Swiggy has proof of demand, and Fridays become alternate days.
+And at three hundred orders, Swiggy has its proof, and Fridays become alternate days!

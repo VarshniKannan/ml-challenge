@@ -6,7 +6,7 @@ Open `dist/swiggy-campus.html` in a browser. It is one file and works offline, o
 
 After editing anything in `src/`, run `node build.js` to rebuild that file.
 
-`walkthrough.mp4` is a two-minute recording of the same demo with captions at the top and a computer-generated male voice, with no music. `walkthrough-no-voice.mp4` has soft music and clicks but no voice. `voice-script.txt` holds the spoken lines, for recording them in another voice.
+`walkthrough.mp4` is a two-minute recording of the same demo with captions at the bottom and a computer-generated male voice, with no music. `walkthrough-no-voice.mp4` has soft music and clicks but no voice. `voice-script.txt` holds the spoken lines, for recording them in another voice.
 
 ## Video script (about 3 minutes)
 
@@ -27,9 +27,27 @@ Press **Restart demo** first. The steps match the numbers in the left panel.
 
 The count starts at 296. The three-café cart adds 3 and the cake adds 1, so the zone unlocks only if you do both.
 
+## Try it with real Swiggy
+
+The demo runs on simulated answers. You can also connect it to the real Swiggy MCP on your own computer:
+
+1. Install [Node.js](https://nodejs.org) 18 or newer and download this folder.
+2. In the `swiggy-campus` folder, run `node live/server.js`. There is nothing else to install.
+3. Open http://localhost:8787 and click **Check with real Swiggy**.
+4. Sign in with your own Swiggy number and OTP on Swiggy's page, then pick a saved address.
+
+Add your college as an address in the Swiggy app first. If few or no restaurants come back for it, that is real evidence for the business case.
+
+- **Look-ups only.** The connector allows `get_addresses`, `search_restaurants`, `search_menu`, `get_restaurant_menu` and `search_products`. It refuses everything else, so it cannot change a cart, order or pay.
+- **Private.** Sign-in tokens stay in memory and are gone when you stop the server. Full addresses are hidden unless you choose to show them, which matters if you are recording.
+- **How it works.** `live/swiggy.js` does client registration, OAuth 2.1 with PKCE, token refresh and MCP over streamable HTTP, following Swiggy's Authenticate page.
+- **If Swiggy rejects the redirect address,** stop the server and run it on port 80, so the address is exactly `http://localhost/callback`: `PORT=80 node live/server.js` (Mac or Linux) or `$env:PORT=80; node live/server.js` (Windows PowerShell). Then open http://localhost.
+
+This was tested against a stand-in server built from Swiggy's documentation, not against Swiggy itself. Try it once before relying on it in a demo.
+
 ## Swiggy MCP
 
-Responses are simulated in this prototype. No real order or payment is made.
+Outside the live check above, responses are simulated. No real order or payment is ever made.
 
 | Step in the app | Swiggy MCP tool |
 |---|---|
