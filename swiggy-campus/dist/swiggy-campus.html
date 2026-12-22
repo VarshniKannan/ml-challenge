@@ -630,13 +630,13 @@ V.zone = () => {
 };
 
 V.live = () => {
-  const L = LIVE, title = L.test ? 'Swiggy check' : 'Real Swiggy check', sample = L.test ? '<p style="background:#fff4d6;border-radius:12px;padding:8px 14px;margin-bottom:12px"><b>Sample data</b> from a test server, not real Swiggy results.</p>' : '', err = sample + (L.error ? `<div class="warn"><h3>That didn’t work</h3><p>${esc(L.error)}</p></div>` : ''), wait = L.busy ? '<div class="spin"></div><p class="center mute">Asking Swiggy</p>' : '';
-  if (!L.signedIn) return bar(title) + `<div class="pad" style="padding-top:0">${err}<p>Sign in with your own Swiggy number to see what Swiggy really delivers at your college.</p>
-    <p class="mute gap">This only looks things up. It can’t change your cart, order or pay.</p><a class="btn gap" style="text-decoration:none" href="/login">Sign in to Swiggy</a></div>`;
+  const L = LIVE, title = L.test ? 'Swiggy check' : 'Real Swiggy check', sample = L.test ? '<p style="background:#fff4d6;border-radius:12px;padding:8px 14px;margin-bottom:12px"><b>Tom is a demo student.</b> These are not real Swiggy results.</p>' : '', err = sample + (L.error ? `<div class="warn"><h3>That didn’t work</h3><p>${esc(L.error)}</p></div>` : ''), wait = L.busy ? '<div class="spin"></div><p class="center mute">Asking Swiggy</p>' : '';
+  if (!L.signedIn) return bar(title) + `<div class="pad" style="padding-top:0">${err}<p>${L.test ? 'Tom studies at a village college. Sign in as Tom to see what gets delivered there.' : 'Sign in with your own Swiggy number to see what Swiggy really delivers at your college.'}</p>
+    <p class="mute gap">This only looks things up. It can’t change your cart, order or pay.</p><a class="btn gap" style="text-decoration:none" href="/login">${L.test ? 'Sign in as Tom' : 'Sign in to Swiggy'}</a></div>`;
   const label = (a, i) => esc(String(a.category || a.annotation || a.label || a.tag || `Address ${i + 1}`)), text = a => esc(String(a.addressLine || a.address || ''));
   const R = L.result, open = R?.list?.filter(x => !x.availabilityStatus || x.availabilityStatus === 'OPEN');
   return bar(title, '<button class="sbtn" data-a="lout">Sign out</button>') + `<div class="pad" style="padding-top:0">${err}
-    ${L.addresses ? L.addresses.length ? `<h2 class="grp" style="margin:0 0 8px">Your saved addresses</h2><div class="chips">${L.addresses.map((a, i) => `<button class="chip" ${L.address === a.id ? 'style="background:var(--o2);color:#fff"' : ''} aria-pressed="${L.address === a.id}" data-a="laddr" data-v="${i}">${label(a, i)}${L.showText ? `<br><span class="sm">${text(a)}</span>` : ''}</button>`).join('')}</div>
+    ${L.addresses ? L.addresses.length ? `<h2 class="grp" style="margin:0 0 8px">${L.test ? 'Tom’s' : 'Your'} saved addresses</h2><div class="chips">${L.addresses.map((a, i) => `<button class="chip" ${L.address === a.id ? 'style="background:var(--o2);color:#fff"' : ''} aria-pressed="${L.address === a.id}" data-a="laddr" data-v="${i}">${label(a, i)}${L.showText ? `<br><span class="sm">${text(a)}</span>` : ''}</button>`).join('')}</div>
       <button class="reset" data-a="ltext">${L.showText ? 'Hide' : 'Show'} full addresses</button>` : '<p>No saved addresses. Add your college as an address in the Swiggy app, then come back.</p>' : L.busy ? '' : '<button class="btn" data-a="lload">Load my addresses</button>'}
     ${L.address ? `<div class="seg gap" style="margin-bottom:10px">${Object.entries(L.KINDS).map(([k, v]) => `<button class="${L.kind === k ? 'on' : ''}" aria-pressed="${L.kind === k}" data-a="lkind" data-v="${k}">${v[2]}</button>`).join('')}</div>
       <form class="ask" data-f="live"><input id="lq" aria-label="Search Swiggy" autocomplete="off" value="${esc(L.q)}"><button class="btn">Search</button></form>` : ''}
@@ -659,7 +659,7 @@ const SH = {
   pay: s => s.busy ? `<div class="center"><h2>Confirming ${rs(s.amt)}</h2><div class="spin"></div><p class="mute">Waiting for ${s.app}</p></div>` : `<h2>Pay ${rs(s.amt)}</h2><p class="mute">Straight to Swiggy by UPI</p>${['GPay', 'PhonePe', 'Paytm'].map(u => `<button class="upi" data-a="upi" data-v="${u}"><i>${u[0]}</i>${u}</button>`).join('')}<p class="mute sm gap">Prototype. No money moves.</p>`,
   share: s => `<h2>${s.title}</h2><p class="mute" style="margin-bottom:12px">${s.text}</p><div class="chips">${FRIENDS.slice(0, 6).map(f => `<button class="chip" data-a="csend" data-v="${s.id}|${f}">${f}</button>`).join('')}</div>`,
   link: s => `<h2>Group link</h2><p class="mute">Anyone in the group can open it and pay their own ${rs(s.amt)}.</p><div class="code"><b style="overflow-wrap:anywhere">campus.example/g/${s.code}</b></div><button class="btn" data-a="copy" data-v="campus.example/g/${s.code}">Copy link</button>`,
-  demo: () => `<h2>Demo controls</h2>${clockHtml()}<h2 class="grp">Jump to</h2>${STEPS.map((s, i) => `<button class="upi" data-a="jump" data-v="${i}">${s.t}</button>`).join('')}<h2 class="grp" style="margin-bottom:8px">Swiggy MCP calls</h2><ol class="minilog">${logHtml(6)}</ol>${LIVE.on ? '<button class="btn alt gap" data-a="go" data-v="live">' + (LIVE.test ? 'Check with Swiggy (test)' : 'Check with real Swiggy') + '</button>' : ''}<button class="reset" data-a="reset">Restart demo</button>`,
+  demo: () => `<h2>Demo controls</h2>${clockHtml()}<h2 class="grp">Jump to</h2>${STEPS.map((s, i) => `<button class="upi" data-a="jump" data-v="${i}">${s.t}</button>`).join('')}<h2 class="grp" style="margin-bottom:8px">Swiggy MCP calls</h2><ol class="minilog">${logHtml(6)}</ol>${LIVE.on ? '<button class="btn alt gap" data-a="go" data-v="live">' + (LIVE.test ? 'Check with Swiggy (demo)' : 'Check with real Swiggy') + '</button>' : ''}<button class="reset" data-a="reset">Restart demo</button>`,
 };
 
 /* ---------- guide and log ---------- */
@@ -675,7 +675,7 @@ const STEPS = [
   { t: 'A new zone for Swiggy', d: 'Demand is proven first: Fridays, then alternate days, then instant.', on: ['zone'] },
 ];
 const clockHtml = () => `<div class="clock"><h2>Set the time</h2><div class="seg">${[['thu', 'Thu 9:12 pm'], ['fri', 'Fri 7:02 pm'], ['late', 'Fri 9:12 pm']].map(([k, l]) => { const on = Math.abs(S.clock - TIMES[k]) < 5400; return `<button class="${on ? 'on' : ''}" aria-pressed="${on}" data-a="time" data-v="${k}">${l}</button>`; }).join('')}</div></div>`;
-const logHtml = n => MCP.calls.slice(0, n).map(c => `<li class="${c.server}"><b><i></i>${c.tool}</b>${c.live ? ` <span class="tag">${LIVE.test ? 'Test' : 'Live'}</span>` : ''}<code>${esc(Object.entries(c.args).map(([k, v]) => `${k}: ${v}`).join(', '))}</code>${esc(c.result)}</li>`).join('') || '<li>Tap through the app to see calls here.</li>';
+const logHtml = n => MCP.calls.slice(0, n).map(c => `<li class="${c.server}"><b><i></i>${c.tool}</b>${c.live ? ` <span class="tag">${LIVE.test ? 'Demo' : 'Live'}</span>` : ''}<code>${esc(Object.entries(c.args).map(([k, v]) => `${k}: ${v}`).join(', '))}</code>${esc(c.result)}</li>`).join('') || '<li>Tap through the app to see calls here.</li>';
 MCP.onCall = () => { $('log').innerHTML = logHtml(40); };
 
 /* ---------- render ---------- */
@@ -695,7 +695,7 @@ function render() {
   $('sheet').className = 'sheetwrap' + (sheetWas && k ? ' quiet' : ''); $('sheet').dataset.k = k;
   $('sheet').innerHTML = S.sheet ? `<button class="scrim" data-a="close" aria-label="Close"></button><div class="sheet" role="dialog" aria-modal="true" tabindex="-1">${SH[S.sheet.k](S.sheet)}</div>` : '';
   const at = S.screen === 'order' && isOpen() ? (active().group ? 'group' : 'cart') : S.screen, on = STEPS.findIndex(s => s.on.includes(at)), sy = document.querySelector('.steps')?.scrollTop || 0;
-  $('guide').innerHTML = `<h1>Swiggy Campus</h1><p>Friday food for colleges Swiggy can’t reach yet.</p><ol class="steps">${STEPS.map((s, i) => `<li><button class="${i === on ? 'on' : ''}" data-a="jump" data-v="${i}"><i>${i + 1}</i><span><b>${s.t}</b><small>${s.d}</small></span></button></li>`).join('')}</ol>${clockHtml()}<button class="reset" data-a="reset">Restart demo</button>${LIVE.on ? '<button class="btn alt" style="margin-top:8px;background:#fff" data-a="go" data-v="live">' + (LIVE.test ? 'Check with Swiggy (test)' : 'Check with real Swiggy') + '</button>' : ''}<p class="fine">Concept prototype with sample data. Not an official Swiggy app.</p>`;
+  $('guide').innerHTML = `<h1>Swiggy Campus</h1><p>Friday food for colleges Swiggy can’t reach yet.</p><ol class="steps">${STEPS.map((s, i) => `<li><button class="${i === on ? 'on' : ''}" data-a="jump" data-v="${i}"><i>${i + 1}</i><span><b>${s.t}</b><small>${s.d}</small></span></button></li>`).join('')}</ol>${clockHtml()}<button class="reset" data-a="reset">Restart demo</button>${LIVE.on ? '<button class="btn alt" style="margin-top:8px;background:#fff" data-a="go" data-v="live">' + (LIVE.test ? 'Check with Swiggy (demo)' : 'Check with real Swiggy') + '</button>' : ''}<p class="fine">Concept prototype with made-up data. Not an official Swiggy app.</p>`;
   document.querySelector('.steps').scrollTop = sy;
   if (S.sheet && !sheetWas) document.querySelector('.sheet').focus({ preventScroll: true });
   else if (key) document.querySelector(key)?.focus({ preventScroll: true });
@@ -923,7 +923,7 @@ setInterval(() => {
 S = fresh(); MCP.onCall(); render();
 LIVE.start().then(on => {
   if (!on) return;
-  $('lognote').textContent = LIVE.test ? 'Calls marked Test go through the real connector to a test server. The rest are simulated.' : 'Each tap and the call it makes. Calls marked Live are real. The rest are simulated.';
+  $('lognote').textContent = LIVE.test ? 'Calls marked Demo go to a stand-in server, not Swiggy. The rest are simulated.' : 'Each tap and the call it makes. Calls marked Live are real. The rest are simulated.';
   if (location.hash === '#live') { history.replaceState(null, '', location.pathname); go('live'); if (LIVE.signedIn) liveAddresses(); } else render();
 });
 </script>

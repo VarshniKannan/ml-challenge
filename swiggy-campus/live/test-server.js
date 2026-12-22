@@ -1,8 +1,8 @@
 // Practise the live check without a Swiggy account:  node live/test-server.js
-// Starts a stand-in for Swiggy MCP with made-up data, then the app. The app labels all of it as sample data.
+// Starts a stand-in for Swiggy MCP with made-up data, then the app. The app says it is a demo account.
 const http = require('node:http'), crypto = require('node:crypto');
 const clients = {}, codes = {}; let access = '', refresh = '', n = 0;
-const ADDRESSES = [{ id: 'A1', category: 'Home in the city', addressLine: '14 Sample Street, Sample City' }, { id: 'A2', category: 'College', addressLine: 'Vellamalai College, Nila Hostel' }];
+const ADDRESSES = [{ id: 'A1', category: 'Tom’s home', addressLine: '14 Lake Road, Anna Nagar, Chennai' }, { id: 'A2', category: 'Tom’s college', addressLine: 'Vellamalai College, Nila Hostel' }];
 const NEAR = { search_restaurants: ['Biryani Bay', 'Spice Lane Kitchen', 'Dum House', 'Rice and Roast'], search_menu: ['Chicken biryani', 'Veg biryani', 'Egg biryani'], search_products: ['Biryani masala, 50 g', 'Basmati rice, 1 kg'] };
 const body = async q => { let s = ''; for await (const c of q) s += c; return s ? JSON.parse(s) : {}; };
 

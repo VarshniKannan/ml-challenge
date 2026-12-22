@@ -6,7 +6,7 @@ const { Swiggy } = require('./swiggy');
 const PORT = +process.env.PORT || 8787;
 const ORIGIN = `http://localhost${PORT === 80 ? '' : ':' + PORT}`;
 const swiggy = new Swiggy(`${ORIGIN}/callback`);
-const TEST = !!process.env.SWIGGY_BASE && new URL(process.env.SWIGGY_BASE).host !== 'mcp.swiggy.com';   // the app labels everything as test data
+const TEST = !!process.env.SWIGGY_BASE && new URL(process.env.SWIGGY_BASE).host !== 'mcp.swiggy.com';   // the app says this is a demo account
 const APP = path.join(__dirname, '../dist/swiggy-campus.html');
 
 // Only tools that look things up. Nothing here can change a cart, place an order or pay.
@@ -48,4 +48,4 @@ http.createServer(async (req, res) => {
     if (url.pathname.startsWith('/api/')) send(res, e.needLogin ? 401 : 502, { error: msg, needLogin: !!e.needLogin });
     else send(res, 502, page(msg), 'text/html');
   }
-}).listen(PORT, '127.0.0.1', () => console.log(`Open ${ORIGIN}\n${TEST ? 'TEST SERVER with sample data, not real Swiggy.' : 'Swiggy MCP: look-ups only.'} Press Ctrl+C to stop.`));
+}).listen(PORT, '127.0.0.1', () => console.log(`Open ${ORIGIN}\n${TEST ? 'DEMO ACCOUNT with made-up data, not real Swiggy.' : 'Swiggy MCP: look-ups only.'} Press Ctrl+C to stop.`));
