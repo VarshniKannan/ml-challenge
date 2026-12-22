@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swiggy Campus prototype</title>
+<meta name="claude:search" content="Clickable concept prototype of a food delivery app for remote colleges. Students book Friday dinner from village cafés in one cart, split payments in a group, plan meals on a budget, claim closing-time deals and deliver part time. Orange and white phone mock-up with a demo guide and a log of simulated Swiggy MCP calls.">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<div class="stage">
+  <aside class="guide" id="guide" aria-label="Demo guide"></aside>
+  <main class="phone" id="phone" aria-label="Swiggy Campus app">
+    <div class="status" id="status"></div>
+    <div class="view" id="view" tabindex="-1"></div>
+    <div class="cartbar" id="cartbar"></div>
+    <nav class="tabs" id="tabs" aria-label="Main"></nav>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="sheetwrap" id="sheet"></div>
+  </main>
+  <aside class="log" aria-label="Swiggy MCP calls">
+    <h2>Behind the screen</h2>
+    <p>Each tap and the call it makes. Responses are simulated.</p>
+    <div class="key"><span class="srv food">Swiggy Food MCP</span><span class="srv im">Instamart MCP</span><span class="srv campus">New campus layer</span></div>
+    <ol id="log"></ol>
+  </aside>
+</div>
+<script src="src/data.js"></script>
+<script src="src/mcp.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>
