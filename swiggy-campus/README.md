@@ -6,6 +6,8 @@ Open `dist/swiggy-campus.html` in a browser. It is one file and works offline, o
 
 After editing anything in `src/`, run `node build.js` to rebuild that file.
 
+`walkthrough.mp4` is a two-minute captioned recording of the same demo, without sound. Use it as a backup or record your voice over it.
+
 ## Video script (about 3 minutes)
 
 Press **Restart demo** first. The steps match the numbers in the left panel.
