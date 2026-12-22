@@ -157,15 +157,16 @@ V.cart = () => {
       <button class="btn alt" data-a="splitcart">Split with friends</button></div></div>`;
 };
 
-const RUN = o => {
-  const cs = (o ? o.stops : ['Amma Mess', 'Chai Adda', 'Bake House']);
+// One ride covers every order still to be delivered, so each café is visited once.
+const RUN = () => {
+  const due = S.orders.filter(o => !o.done), cs = S.orders.length ? [...new Set((due.length ? due : S.orders).flatMap(o => o.stops))] : ['Amma Mess', 'Chai Adda', 'Bake House'];
   return [...cs.map(c => ({ t: `Collect from ${c}`, done: `Collected from ${c}`, b: 'Mark collected' })), { t: 'Ride to campus', done: 'At the campus gate', b: 'I’m at the gate' }, { t: `Hand over at ${COLLEGE.hostel}`, done: `Handed over at ${COLLEGE.hostel}`, b: 'Check code and hand over' }];
 };
 const track = (steps, n) => `<ol class="track">${steps.map((s, i) => `<li class="${i < n ? 'done' : i === n ? 'now' : ''}"><span class="pt">${i < n ? ic('check') : ''}</span><span><b>${i < n ? s.done : s.t}</b></span></li>`).join('')}</ol>`;
 const active = () => S.orders.find(o => o.id === S.orderId) || S.orders[0];
 
 V.order = () => {
-  const o = active(), fri = !isOpen(), steps = RUN(o);
+  const o = active(), fri = !isOpen(), steps = RUN();
   return bar(fri ? (o.done ? 'Delivered' : 'On the way') : 'Booked for Friday') + `<div class="pad" style="padding-top:0">
     <div class="route">${o.stops.map((s, i) => `<div>${img(o.imgs[i])}${s}</div><hr>`).join('')}<div>${img('motor_scooter', 'class="flip"')}Karthik</div><hr><div>${img('school')}Hostel</div></div>
     <h2 class="sec">${o.title}</h2>
@@ -215,7 +216,7 @@ V.deals = () => {
 
 V.earn = () => {
   if (S.shiftsOk && !isOpen()) {
-    const o = S.orders.find(x => !x.done) || S.orders[0], steps = RUN(o), done = S.run >= steps.length;
+    const steps = RUN(), done = S.run >= steps.length;
     return `<section class="earnhero"><div class="grow"><h1>${done ? `You earned ${rs(S.shifts.length * 150)}` : 'Your Friday run'}</h1><p>${done ? 'Paid to your UPI tonight.' : `10 drops on one ride, ${rs(FEE)} each.`}</p></div>${img(done ? 'money_with_wings' : 'motor_scooter', done ? 'style="transform:none"' : '')}</section>
       <div class="pad">${track(steps, S.run)}${done ? '' : `<button class="btn" data-a="runstep">${steps[S.run].b}</button>`}</div>`;
   }
@@ -286,7 +287,7 @@ function render() {
   const k = S.sheet ? S.sheet.k + (S.sheet.busy ? 'b' : '') : '';
   $('sheet').className = 'sheetwrap' + (sheetWas && k ? ' quiet' : ''); $('sheet').dataset.k = k;
   $('sheet').innerHTML = S.sheet ? `<button class="scrim" data-a="close" aria-label="Close"></button><div class="sheet" role="dialog" aria-modal="true" tabindex="-1">${SH[S.sheet.k](S.sheet)}</div>` : '';
-  const on = STEPS.findIndex(s => s.on.includes(S.screen)), sy = document.querySelector('.steps')?.scrollTop || 0;
+  const at = S.screen === 'order' && isOpen() ? (active().group ? 'group' : 'cart') : S.screen, on = STEPS.findIndex(s => s.on.includes(at)), sy = document.querySelector('.steps')?.scrollTop || 0;
   $('guide').innerHTML = `<h1>Swiggy Campus</h1><p>Friday food for colleges Swiggy can’t reach yet.</p><ol class="steps">${STEPS.map((s, i) => `<li><button class="${i === on ? 'on' : ''}" data-a="jump" data-v="${i}"><i>${i + 1}</i><span><b>${s.t}</b><small>${s.d}</small></span></button></li>`).join('')}</ol>${clockHtml()}<button class="reset" data-a="reset">Restart demo</button><p class="fine">Concept prototype with sample data. Not an official Swiggy app.</p>`;
   document.querySelector('.steps').scrollTop = sy;
   if (S.sheet && !sheetWas) document.querySelector('.sheet').focus({ preventScroll: true });
@@ -298,7 +299,7 @@ function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('sh
 function go(screen) {
   if (screen !== S.screen) S.from = S.screen;
   S.screen = screen; S.sheet = null;
-  if (V[screen] && ['home', 'group', 'plan', 'deals', 'earn'].includes(screen)) S.tab = screen;
+  S.tab = ['group', 'plan', 'deals', 'earn'].includes(screen) ? screen : 'home';
   if (screen === 'coupons') MCP.call('food', 'fetch_food_coupons', { addressId: 'nila-hostel' }, plural(S.coupons.filter(c => c.status === 'mine').length, 'coupon') + ' available');
   if (screen === 'deals') MCP.call('campus', 'list_closing_deals', { before: '10 pm' }, `${S.deals.length} dishes left over at cafés`);
   if (screen === 'zone') MCP.call('campus', 'zone_signals', { college: COLLEGE.name }, `${zoneOrders()} orders so far`);
@@ -396,7 +397,7 @@ function findMeals(q) {
 /* ---------- Friday ride: customer tracking and partner list share S.run ---------- */
 let ride = 0;
 function advance() {
-  const o = S.orders.find(x => !x.done), steps = RUN(o); S.run++;
+  const o = S.orders.find(x => !x.done), steps = RUN(); S.run++;
   MCP.call('food', 'track_food_order', { order: 'Friday run' }, steps[S.run - 1].done);
   if (S.run >= steps.length && o) { S.orders.forEach(x => { x.done = true; }); toast('Delivered. Enjoy your dinner.'); }
 }
