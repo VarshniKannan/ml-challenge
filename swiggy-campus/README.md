@@ -6,7 +6,7 @@ Open `dist/swiggy-campus.html` in a browser. It is one file and works offline, o
 
 After editing anything in `src/`, run `node build.js` to rebuild that file.
 
-`walkthrough.mp4` is a two-minute recording of the same demo with captions at the bottom and a computer-generated male voice, with no music. `walkthrough-no-voice.mp4` has soft music and clicks but no voice. `voice-script.txt` holds the spoken lines, for recording them in another voice.
+`walkthrough.mp4` is a recording of the demo, including the Swiggy MCP check, with captions at the bottom and a computer-generated male voice, with no music. The check in the video uses a test server with sample data, and says so on screen and in the voice-over. `walkthrough-no-voice.mp4` is an earlier recording without the MCP check. It has soft music and clicks but no voice. `voice-script.txt` holds the spoken lines, for recording them in another voice.
 
 ## Video script (about 3 minutes)
 
@@ -42,6 +42,8 @@ Add your college as an address in the Swiggy app first. If few or no restaurants
 - **Private.** Sign-in tokens stay in memory and are gone when you stop the server. Full addresses are hidden unless you choose to show them, which matters if you are recording.
 - **How it works.** `live/swiggy.js` does client registration, OAuth 2.1 with PKCE, token refresh and MCP over streamable HTTP, following Swiggy's Authenticate page.
 - **If Swiggy rejects the redirect address,** stop the server and run it on port 80, so the address is exactly `http://localhost/callback`: `PORT=80 node live/server.js` (Mac or Linux) or `$env:PORT=80; node live/server.js` (Windows PowerShell). Then open http://localhost.
+
+To practise without a Swiggy account, run `node live/test-server.js` instead. It uses made-up results, and the app labels them as sample data.
 
 This was tested against a stand-in server built from Swiggy's documentation, not against Swiggy itself. Try it once before relying on it in a demo.
 

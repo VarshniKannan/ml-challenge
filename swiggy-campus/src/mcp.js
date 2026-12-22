@@ -14,11 +14,11 @@ const MCP = {
 
 // Real, read-only Swiggy MCP. Works only when the app is opened through `node live/server.js`.
 const LIVE = {
-  on: false, signedIn: false, busy: false, error: '', addresses: null, showText: false, address: null, kind: 'restaurants', q: 'biryani', result: null,
+  on: false, test: false, signedIn: false, busy: false, error: '', addresses: null, showText: false, address: null, kind: 'restaurants', q: 'biryani', result: null,
   KINDS: { restaurants: ['food', 'search_restaurants', 'Restaurants'], dishes: ['food', 'search_menu', 'Dishes'], products: ['im', 'search_products', 'Instamart'] },
   async start() {
     if (location.protocol !== 'http:' || location.hostname !== 'localhost') return false;
-    try { const s = await (await fetch('/api/status')).json(); this.on = s.live === true; this.signedIn = !!s.signedIn; } catch { this.on = false; }
+    try { const s = await (await fetch('/api/status')).json(); this.on = s.live === true; this.test = s.test === true; this.signedIn = !!s.signedIn; } catch { this.on = false; }
     return this.on;
   },
   async ask(server, tool, args) {

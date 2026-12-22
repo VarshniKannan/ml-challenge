@@ -6,6 +6,7 @@ const { Swiggy } = require('./swiggy');
 const PORT = +process.env.PORT || 8787;
 const ORIGIN = `http://localhost${PORT === 80 ? '' : ':' + PORT}`;
 const swiggy = new Swiggy(`${ORIGIN}/callback`);
+const TEST = !!process.env.SWIGGY_BASE && new URL(process.env.SWIGGY_BASE).host !== 'mcp.swiggy.com';   // the app labels everything as test data
 const APP = path.join(__dirname, '../dist/swiggy-campus.html');
 
 // Only tools that look things up. Nothing here can change a cart, place an order or pay.
@@ -19,7 +20,7 @@ http.createServer(async (req, res) => {
   if (req.headers.host !== new URL(ORIGIN).host) return send(res, 403, { error: `Open ${ORIGIN} instead.` });
   try {
     if (req.method === 'GET' && url.pathname === '/') return send(res, 200, fs.readFileSync(APP), 'text/html');
-    if (req.method === 'GET' && url.pathname === '/api/status') return send(res, 200, { live: true, signedIn: swiggy.signedIn });
+    if (req.method === 'GET' && url.pathname === '/api/status') return send(res, 200, { live: true, test: TEST, signedIn: swiggy.signedIn });
     if (req.method === 'GET' && url.pathname === '/login') { res.writeHead(302, { Location: await swiggy.loginUrl() }); return res.end(); }
     if (req.method === 'GET' && url.pathname === '/callback') {
       if (url.searchParams.get('error')) return send(res, 400, page(`Swiggy did not sign you in: ${url.searchParams.get('error_description') || url.searchParams.get('error')}`), 'text/html');
@@ -47,4 +48,4 @@ http.createServer(async (req, res) => {
     if (url.pathname.startsWith('/api/')) send(res, e.needLogin ? 401 : 502, { error: msg, needLogin: !!e.needLogin });
     else send(res, 502, page(msg), 'text/html');
   }
-}).listen(PORT, '127.0.0.1', () => console.log(`Open ${ORIGIN}\nSwiggy MCP: look-ups only. Press Ctrl+C to stop.`));
+}).listen(PORT, '127.0.0.1', () => console.log(`Open ${ORIGIN}\n${TEST ? 'TEST SERVER with sample data, not real Swiggy.' : 'Swiggy MCP: look-ups only.'} Press Ctrl+C to stop.`));

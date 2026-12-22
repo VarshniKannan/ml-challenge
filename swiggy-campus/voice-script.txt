@@ -1,5 +1,15 @@
 Hey! So, our college is out in a remote village, and everyday Swiggy doesn't reach us.
 
+How do we prove it? We ask Swiggy, through Swiggy MCP.
+
+Sign in once, and the app looks up your saved addresses.
+
+Pick a home in the city, and restaurants show up. This part uses sample data, from a test server.
+
+Switch to a college like ours, and nothing comes back. That's the gap we want to fill!
+
+And don't worry, it only looks things up. It can't order or pay.
+
 Our fix? Order from Saturday to Thursday, and dinner shows up on Friday night.
 
 Village cafés are small, so slots are limited, and the clock's ticking.
@@ -12,7 +22,7 @@ Going over budget? No stress, the app finds you a cheaper swap.
 
 Pay by UPI, and you're booked for Friday, with a hand-over code.
 
-Over on the right, you can see the Swiggy MCP calls behind each tap, simulated in this prototype.
+And on the right are the MCP calls behind each tap. For ordering and paying, they're simulated.
 
 Birthday coming up? In a group order, everyone pays Swiggy directly, so nobody owes anybody.
 
